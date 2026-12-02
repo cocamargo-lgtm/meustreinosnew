@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#243b53">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Meus Treinos">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Meu Controle de Treinos</title>
+<style>
+:root{--navy:#243b53;--blue:#3e647d;--bg:#f3f6f8;--card:#fff;--ink:#172b3a;--muted:#627483;--green:#16845b;--red:#b54747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+header{background:var(--navy);color:#fff;padding:22px 18px 20px;border-radius:0 0 22px 22px}h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d9e4ec;font-size:13px}
+main{max-width:720px;margin:auto;padding:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:0}.stat,.card{background:var(--card);border-radius:15px;padding:14px;box-shadow:0 2px 10px #1c34400c}.stat strong{display:block;font-size:24px;color:var(--navy)}.stat span{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#e5ebef;border-radius:9px;overflow:hidden;margin-top:10px}.progress div{height:100%;background:var(--green);width:0}
+.tabs{display:flex;gap:8px;margin:16px 0 12px}.tabs button{flex:1;border:0;border-radius:10px;padding:11px 5px;background:#e2e9ee;color:var(--navy);font-weight:700}.tabs button.active{background:var(--navy);color:white}
+.section-title{font-size:17px;margin:18px 2px 10px}.session{margin-bottom:10px;border:1px solid #e7edf1}.session-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.session h3{margin:0;font-size:15px}.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.pill{font-size:11px;border-radius:20px;padding:5px 9px;background:#edf2f5;color:var(--blue);white-space:nowrap;font-weight:700}.pill.done{background:#e2f4ec;color:var(--green)}.pill.missed{background:#faeaea;color:var(--red)}
+label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:12px 0 5px}input,select{width:100%;border:1px solid #d5dfe5;border-radius:9px;padding:10px;font:inherit;background:white;color:var(--ink)}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button.primary{background:var(--green);color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:700;width:100%;margin-top:12px}button.secondary{background:#edf2f5;color:var(--navy);border:0;border-radius:9px;padding:9px 12px;font-weight:650}
+.exercise{padding:10px 0;border-bottom:1px solid #edf1f3}.exercise:last-child{border:0}.exercise strong{display:block;font-size:14px}.exercise small{color:var(--muted);font-size:12px}
+.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}.empty{padding:20px;text-align:center;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.weekbar button{border:0;border-radius:9px;background:#e2e9ee;padding:9px 12px;color:var(--navy);font-weight:700}.weeklabel{font-size:13px;font-weight:700;text-align:center}
+.calendar{background:#fff;border-radius:15px;padding:13px;margin:12px 0 16px;box-shadow:0 2px 10px #1c34400c}.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cal-head strong{font-size:14px}.cal-head button{border:0;border-radius:8px;background:#e2e9ee;padding:7px 11px;color:var(--navy);font-weight:700}.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cal-dow{text-align:center;color:var(--muted);font-size:10px;font-weight:700;padding:4px 0}.cal-day{min-height:49px;border:1px solid #edf1f3;border-radius:9px;background:#fff;padding:5px 2px 3px;text-align:center;color:var(--ink);font:inherit;cursor:pointer}.cal-day.muted{opacity:.35}.cal-day.today{border:2px solid var(--blue)}.cal-day .num{font-size:12px;font-weight:700;display:block}.cal-dots{display:flex;justify-content:center;gap:3px;margin-top:5px}.cal-dot{width:6px;height:6px;border-radius:50%;display:inline-block}.cal-dot.personal{background:#477b9d}.cal-dot.solo{background:#9a70b5}.cal-dot.done{outline:2px solid var(--green);outline-offset:1px}.cal-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:10px}.cal-legend span{display:flex;align-items:center;gap:5px}
+</style>
+</head>
+<body>
+<header><h1>Meu Controle de Treinos</h1><p>Terça e sexta com personal · 1 treino individual com alternância A/B</p></header>
+<main>
+<section class="stats">
+ <div class="stat"><strong id="weekCount">0/3</strong><span>Treinos na semana</span></div>
+ <div class="stat"><strong id="weekPercent">0%</strong><span>Meta semanal</span></div>
+ <div class="stat"><strong id="totalCount">0</strong><span>Total realizados</span></div>
+</section>
+<div class="progress"><div id="progressBar"></div></div>
+<nav class="tabs">
+ <button class="active" data-tab="agenda">Agenda</button><button data-tab="fichas">Fichas A e B</button><button data-tab="historico">Histórico</button>
+</nav>
+<section id="agenda">
+ <h2 class="section-title">Minha programação</h2>
+ <p class="hint">Terças e sextas são reservadas aos treinos com a personal. Escolha abaixo o dia do seu treino individual. A ficha A/B alterna a cada semana de treino individual, começando pela A.</p>
+ <label for="soloDay">Dia do treino sozinha</label>
+ <select id="soloDay">
+  <option value="1">Segunda-feira</option><option value="3" selected>Quarta-feira</option><option value="4">Quinta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option>
+ </select>
+ <div class="calendar">
+  <div class="cal-head"><button id="prevMonth" aria-label="Mês anterior">‹</button><strong id="monthLabel"></strong><button id="nextMonth" aria-label="Próximo mês">›</button></div>
+  <div class="cal-grid" id="calendarGrid"></div>
+  <div class="cal-legend"><span><i class="cal-dot personal"></i> Com personal</span><span><i class="cal-dot solo"></i> Sozinha</span><span><i class="cal-dot done"></i> Realizado</span></div>
+ </div>
+ <div class="weekbar"><button id="prevWeek" aria-label="Semana anterior">‹</button><div class="weeklabel" id="weekLabel"></div><button id="nextWeek" aria-label="Próxima semana">›</button></div>
+ <div id="sessionList"></div>
+</section>
+<section id="fichas" class="hidden">
+ <h2 class="section-title">Treino A</h2><div class="card" id="workoutA"></div>
+ <h2 class="section-title">Treino B</h2><div class="card" id="workoutB"></div>
+</section>
+<section id="historico" class="hidden">
+ <h2 class="section-title">Histórico de frequência</h2><div class="card" id="historySummary"></div>
+ <p class="hint">Os registros ficam salvos neste aparelho/navegador. Exporte um backup para guardar seus dados ou transferi-los para outro aparelho.</p>
+ <button class="secondary" id="exportBtn">Exportar backup</button>
+ <label for="importFile">Restaurar backup</label><input id="importFile" type="file" accept="application/json">
+</section>
+<footer>Seus registros ficam neste iPhone/navegador. Exporte um backup antes de trocar de aparelho ou limpar os dados do navegador.</footer>
+</main>
+<script>
+const workouts={
+ A:[["Agachamento taça","3 séries","10 / 12 / 15","10 kg"],["Remada fechada no TRX","3 séries","15","Peso corporal / TRX"],["Leg press 45° angular","3 séries","10 a 12","20 + 20 kg"],["Supino","3 séries","15","6 kg"],["Cadeira flexora","4 séries","10 a 12","33,5 kg"],["Rosca com halter","4 séries","10 a 12","5 kg"]],
+ B:[["Levantamento terra","3 séries","10 a 12","5 placas"],["Tríceps francês","3 séries","12 a 15","6 kg"],["Puxador alto neutro (pegada maior)","3 séries","10 a 12","5 placas"],["Remada baixa","3 séries","10 a 12","5 placas"],["Abdutora","4 séries","15","43,5 kg"],["Abdominal infra","3 séries","15","Peso corporal"]]
+};
+const KEY="carolina_training_records_v2", PREF="carolina_training_preferences_v2";
+let records={};try{records=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{}
+if(!localStorage.getItem(KEY)){
+ try{
+  const old=JSON.parse(localStorage.getItem("carolina_training_records_v1")||"{}");
+  for(const [date,r] of Object.entries(old)){
+   const dow=new Date(date+"T12:00:00").getDay();
+   records[date]={...r,type:(dow===2||dow===5)?"personal":"solo",workout:null};
+  }
+ }catch{}
+}
+let prefs={soloDay:3};try{prefs={...prefs,...JSON.parse(localStorage.getItem(PREF)||"{}")}}catch{}
+const dayNames=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+let weekOffset=0, monthOffset=0;
+const today=new Date();today.setHours(12,0,0,0);
+function mondayOf(date){const x=new Date(date);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(12,0,0,0);return x}
+function addDays(date,n){const x=new Date(date);x.setDate(x.getDate()+n);return x}
+function keyDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function fmt(d){return d.toLocaleDateString("pt-BR")}
+function weekStart(){return addDays(mondayOf(today),weekOffset*7)}
+function weekSessions(){
+ const start=weekStart(), dates=[addDays(start,1),addDays(start,4),addDays(start,((Number(prefs.soloDay)+6)%7))];
+ // A/B alternates by calendar week, with A as the first week of the current tracking cycle.
+ const cycleStart=mondayOf(new Date(2026,10,23,12));
+ const weeks=Math.floor((mondayOf(start)-cycleStart)/604800000);
+ const soloWorkout=((weeks%2)+2)%2===0?"A":"B";
+ return [
+  {date:dates[0],type:"personal",title:"Treino com personal",detail:"Sessão acompanhada"},
+  {date:dates[1],type:"personal",title:"Treino com personal",detail:"Sessão acompanhada"},
+  {date:dates[2],type:"solo",title:"Treino sozinha · Ficha "+soloWorkout,detail:"Alternância semanal A/B",workout:soloWorkout}
+ ].sort((a,b)=>a.date-b.date);
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(records));localStorage.setItem(PREF,JSON.stringify(prefs))}
+// Registro inicial confirmado pela usuária: treino com personal em 01/12/2026.
+if(!records["2026-12-01"] || records["2026-12-01"].status!=="Realizado"){records["2026-12-01"]={status:"Realizado",doneDate:"2026-12-01",notes:"Registro inicial confirmado",type:"personal",workout:null};save()}
+function renderCalendar(){
+ const first=new Date(today.getFullYear(),today.getMonth()+monthOffset,1,12),year=first.getFullYear(),month=first.getMonth();
+ document.getElementById("monthLabel").textContent=first.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+ const grid=document.getElementById("calendarGrid");grid.innerHTML="";
+ ["D","S","T","Q","Q","S","S"].forEach(d=>{const el=document.createElement("div");el.className="cal-dow";el.textContent=d;grid.appendChild(el)});
+ const offset=first.getDay(),days=new Date(year,month+1,0).getDate(),prevDays=new Date(year,month,0).getDate();
+ for(let i=0;i<42;i++){
+  let d,muted=false;if(i<offset){d=new Date(year,month-1,prevDays-offset+i+1,12);muted=true}else if(i>=offset+days){d=new Date(year,month+1,i-offset-days+1,12);muted=true}else d=new Date(year,month,i-offset+1,12);
+  const cell=document.createElement("button");cell.className="cal-day"+(muted?" muted":"")+(keyDate(d)===keyDate(today)?" today":"");
+  const dateKey=keyDate(d),dow=d.getDay();let kind=(dow===2||dow===5)?"personal":(dow===Number(prefs.soloDay)?"solo":null);const rec=records[dateKey];
+  cell.innerHTML=`<span class="num">${d.getDate()}</span>`+(kind?`<span class="cal-dots"><i class="cal-dot ${kind} ${rec?.status==="Realizado"?"done":""}"></i></span>`:"");
+  if(rec?.status==="Realizado"&&kind)cell.title=(kind==="solo"?"Treino sozinha":"Treino com personal")+" · Realizado";
+  cell.onclick=()=>{weekOffset=Math.round((mondayOf(d)-mondayOf(today))/604800000);document.querySelector('[data-tab="agenda"]').click();renderAgenda()};grid.appendChild(cell);
+ }
+}
+function renderAgenda(){
+ document.getElementById("soloDay").value=String(prefs.soloDay);renderCalendar();
+ const start=weekStart(),end=addDays(start,6);
+ document.getElementById("weekLabel").textContent=fmt(start)+" – "+fmt(end);
+ const root=document.getElementById("sessionList");root.innerHTML="";
+ weekSessions().forEach(s=>{
+  const id=keyDate(s.date),r=records[id]||{status:"Não marcado",doneDate:"",notes:""};
+  const card=document.createElement("div");card.className="card session";
+  const cls=r.status==="Realizado"?"done":r.status==="Não realizado"?"missed":"";
+  card.innerHTML=`<div class="session-top"><div><h3>${s.title}</h3><div class="meta">${dayNames[s.date.getDay()]} · ${fmt(s.date)} · ${s.detail}</div></div><span class="pill ${cls}">${r.status}</span></div>
+  <label>Status</label><select class="status"><option ${r.status==="Não marcado"?"selected":""}>Não marcado</option><option ${r.status==="Realizado"?"selected":""}>Realizado</option><option ${r.status==="Não realizado"?"selected":""}>Não realizado</option></select>
+  <div class="row"><div><label>Data realizada</label><input class="doneDate" type="date" value="${r.doneDate||""}"></div><div><label>Observação</label><input class="notes" type="text" placeholder="Opcional" value="${(r.notes||"").replaceAll('"',"&quot;")}"></div></div>
+  <button class="primary">Salvar registro</button>`;
+  card.querySelector(".status").onchange=e=>{if(e.target.value==="Realizado"&&!card.querySelector(".doneDate").value)card.querySelector(".doneDate").value=id};
+  card.querySelector("button").onclick=()=>{const status=card.querySelector(".status").value;records[id]={status,doneDate:card.querySelector(".doneDate").value||(status==="Realizado"?id:""),notes:card.querySelector(".notes").value,type:s.type,workout:s.workout||null};save();render()};
+  root.appendChild(card);
+ });
+}
+function renderWorkouts(){for(const k of ["A","B"])document.getElementById("workout"+k).innerHTML=workouts[k].map(e=>`<div class="exercise"><strong>${e[0]}</strong><small>${e[1]} · Repetições: ${e[2]} · Carga de referência: ${e[3]}</small></div>`).join("")}
+function renderStats(){
+ const start=weekStart(),ss=weekSessions(),done=ss.filter(s=>(records[keyDate(s.date)]||{}).status==="Realizado").length;
+ const total=Object.values(records).filter(r=>r.status==="Realizado").length;
+ document.getElementById("weekCount").textContent=done+"/3";document.getElementById("weekPercent").textContent=Math.round(done/3*100)+"%";document.getElementById("totalCount").textContent=total;document.getElementById("progressBar").style.width=Math.min(100,done/3*100)+"%";
+ const all=Object.entries(records).filter(([k,v])=>v.status==="Realizado").sort((a,b)=>a[0].localeCompare(b[0]));
+ const solo=all.filter(([k,v])=>v.type==="solo").length,personal=all.filter(([k,v])=>v.type==="personal").length;
+ document.getElementById("historySummary").innerHTML=`<strong>${total} treino(s) realizado(s)</strong><p class="hint">${personal} com personal · ${solo} individual(is)</p><p class="hint">Meta: 3 treinos por semana. Dia individual configurado: ${dayNames[Number(prefs.soloDay)]}.</p>`+(all.length?`<div>${all.slice(-12).reverse().map(([k,v])=>`<div class="exercise"><strong>${fmt(new Date((v.doneDate||k)+"T12:00:00"))} · ${v.type==="personal"?"Com personal":("Sozinha"+(v.workout?" · Ficha "+v.workout:""))}</strong><small>${v.notes||"Realizado"}</small></div>`).join("")}</div>`:"<p class='hint'>Seus treinos registrados aparecerão aqui.</p>");
+}
+function render(){renderAgenda();renderWorkouts();renderStats()}
+document.getElementById("soloDay").onchange=e=>{prefs.soloDay=Number(e.target.value);save();render()};
+document.getElementById("prevWeek").onclick=()=>{weekOffset--;render()};
+document.getElementById("nextWeek").onclick=()=>{weekOffset++;render()};
+document.getElementById("prevMonth").onclick=()=>{monthOffset--;renderCalendar()};
+document.getElementById("nextMonth").onclick=()=>{monthOffset++;renderCalendar()};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));["agenda","fichas","historico"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab))});
+document.getElementById("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({records,prefs},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="backup-meus-treinos.json";a.click();URL.revokeObjectURL(url)};
+document.getElementById("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());records=d.records||d;prefs={...prefs,...(d.prefs||{})};save();render();alert("Backup restaurado.")}catch{alert("Não foi possível ler esse backup.")}};
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
